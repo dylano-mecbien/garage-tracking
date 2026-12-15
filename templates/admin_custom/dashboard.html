@@ -104,8 +104,8 @@
     <div class="kpi-sub">Dans le garage actuellement</div>
   </a>
  
-  <!-- OR actifs -->
-  <a href="{% url 'index' %}" class="kpi-card warning" style="text-decoration:none;color:inherit;">
+  <!-- OR actifs --> 
+  <a href="{% url 'liste_or_admin' %}?statut=EN_COURS" class="kpi-card warning" style="text-decoration:none;color:inherit;">
     <div class="kpi-label">🔧 OR actifs</div>
     <div class="kpi-value">{{ or_en_cours }}</div>
     <div class="kpi-sub">En atelier</div>

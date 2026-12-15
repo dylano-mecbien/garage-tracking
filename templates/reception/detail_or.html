@@ -207,30 +207,47 @@
         <span>⚠️ {{ or.get_urgence_display }}</span>
         {% endif %}
       </div>
+
+
+
       <div style="font-size:12px;opacity:.75;margin-top:6px;">
-        🏭 Ateliers :
-        {% for a in or.ateliers.all %}{{ a.nom }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
-        · 📥 Réception : {{ or.reception.numero }}
-        {% with ra=or.reception_actuelle %}
-          {% if ra and ra.id != or.reception_id %} → réouvert sur <b>{{ ra.numero }}</b>{% endif %}
-        {% endwith %}
-      </div>
+  🏭 Ateliers :
+  {% for a in or.ateliers.all %}
+    <span class="chip" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);">
+      {{ a.nom }}
+    </span>
+  {% empty %}—{% endfor %}
+  · 📥 Réception : {{ or.reception.numero }}
+  {% with ra=or.reception_actuelle %}
+    {% if ra and ra.id != or.reception_id %} → réouvert sur <b>{{ ra.numero }}</b>{% endif %}
+  {% endwith %}
+</div>
+
     </div>
 
-    {# ── Actions ── #}
-    <div style="display:flex;gap:6px;flex-shrink:0;">
-      {% if or.statut != 'CLOTURE' %}
 
 
-      <button type="button" class="btn btn-success btn-sm" onclick="openModal('modal-cloture-{{ o.id }}')">
-  ✅ Clôturer
-</button>
+{# ── Actions ── #}
+<div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;">
+  {% if or.statut != 'CLOTURE' %}
 
-      {% else %}
-      <button type="button" class="btn btn-warning btn-sm"
-              onclick="openModal('modal-reouverture')">🔓 Réouvrir</button>
-      {% endif %}
-    </div>
+    <button type="button" class="btn btn btn-sm"
+            onclick="openModal('modal-ateliers')">
+      🏭 Modifier les ateliers
+    </button>
+
+    <button type="button" class="btn btn-success btn-sm"
+            onclick="openModal('modal-cloture-{{ or.id }}')">
+      ✅ Clôturer
+    </button>
+
+  {% else %}
+    <button type="button" class="btn btn-warning btn-sm"
+            onclick="openModal('modal-reouverture')">🔓 Réouvrir</button>
+  {% endif %}
+</div>*
+
+
   </div>
 </div>
 
@@ -653,6 +670,59 @@
   </div>
 </div>
 
+
+<!-- ══════════════════════════════════════════════════════════════
+     POP-UP : Modifier les ateliers de destination
+     ══════════════════════════════════════════════════════════════ -->
+{% if or.statut != 'CLOTURE' %}
+<div class="modal-ov" id="modal-ateliers">
+  <div class="modal-box" style="max-width:480px;" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <strong>🏭 Modifier les ateliers — {{ or.numero }}</strong>
+      <button type="button" class="btn btn-outline btn-sm"
+              onclick="closeModal('modal-ateliers')">✕</button>
+    </div>
+
+    <form method="post" action="{% url 'modifier_ateliers_or' or.id %}" id="form-ateliers">
+      {% csrf_token %}
+
+      <p class="text-small text-muted" style="margin-bottom:12px;">
+        Sélectionnez un ou plusieurs ateliers de destination.
+        Les tâches déjà créées restent attachées à leur atelier d’origine.
+      </p>
+
+      <div id="ateliers-list" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;">
+        {% for a in ateliers %}
+        <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;
+                      border:1.5px solid var(--border);border-radius:8px;cursor:pointer;
+                      background:var(--surface2);transition:border-color .15s;"
+               class="atelier-item"
+               data-id="{{ a.id }}">
+          <input type="checkbox" class="atelier-cb" value="{{ a.id }}"
+                 {% if a in or.ateliers.all %}checked{% endif %}
+                 style="width:17px;height:17px;accent-color:var(--primary);">
+          <span style="font-weight:600;">{{ a.nom }}</span>
+        </label>
+        {% empty %}
+        <div class="text-small text-muted">Aucun atelier actif.</div>
+        {% endfor %}
+      </div>
+
+      <input type="hidden" name="ateliers_ids" id="ateliers_ids" value="">
+
+      <div style="display:flex;gap:10px;margin-top:18px;">
+        <button type="button" class="btn btn-outline" style="flex:1;"
+                onclick="closeModal('modal-ateliers')">Annuler</button>
+        <button type="submit" class="btn btn-primary" style="flex:2;" id="btn-save-ateliers">
+          💾 Enregistrer
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+
 {% endblock %}
 
 {% block extra_js %}
@@ -780,5 +850,56 @@ document.addEventListener('keydown', e => {
   // Arrivée depuis le détail réception (bouton 🔓) : ouvrir le modal directement
   if (new URLSearchParams(location.search).get('reouvrir') === '1') openModal('modal-reouverture');
 })();
+
+
+
+
+
+
+
+
+
+// ══════════════════════════════════════════════════════════════
+//  MODIFICATION DES ATELIERS
+// ══════════════════════════════════════════════════════════════
+(function () {
+  const form = document.getElementById('form-ateliers');
+  if (!form) return;
+
+  const cbs = form.querySelectorAll('.atelier-cb');
+  const hidden = document.getElementById('ateliers_ids');
+
+  function majHidden() {
+    const ids = [];
+    cbs.forEach(cb => {
+      const item = cb.closest('.atelier-item');
+      if (cb.checked) {
+        ids.push(cb.value);
+        item.style.borderColor = 'var(--primary)';
+        item.style.background = 'rgba(59,130,246,.08)';
+      } else {
+        item.style.borderColor = 'var(--border)';
+        item.style.background = 'var(--surface2)';
+      }
+    });
+    hidden.value = ids.join(',');
+  }
+
+  cbs.forEach(cb => cb.addEventListener('change', majHidden));
+  majHidden(); // init
+
+  form.addEventListener('submit', e => {
+    if (!hidden.value) {
+      e.preventDefault();
+      alert('Sélectionnez au moins un atelier.');
+      return;
+    }
+    const btn = document.getElementById('btn-save-ateliers');
+    btn.disabled = true;
+    btn.textContent = '⏳ Enregistrement…';
+  });
+})();
+
+
 </script>
 {% endblock %}

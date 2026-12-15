@@ -79,6 +79,8 @@ path('reception/<uuid:rec_id>/ref-devis/', views.ref_devis, name='ref_devis'),
         ),
 
 
+    path('or/<uuid:or_id>/ateliers/', views_or.modifier_ateliers_or, name='modifier_ateliers_or'),
+
     path('reception/<uuid:rec_id>/creer-or/',
          views_or.creer_or_depuis_fiche_technique, name='creer_or_depuis_fiche_technique'),
 

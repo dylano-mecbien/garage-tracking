@@ -420,6 +420,6 @@ docker compose -f docker-compose.staging.yml restart nginx
 
 docker compose -f docker-compose.staging.yml exec web id
 # note uid et gid, par ex. uid=1000 gid=1000
-docker compose -f docker-compose.staging.yml exec -u root web chown -R 1000:1000 /app/media
-docker compose -f docker-compose.staging.yml exec -u root web chmod -R u+rwX,go+rX /app/media
+docker compose -f docker-compose.prod.yml exec -u root web chown -R 1000:1000 /app/media
+docker compose -f docker-compose.prod.yml exec -u root web chmod -R u+rwX,go+rX /app/media
 

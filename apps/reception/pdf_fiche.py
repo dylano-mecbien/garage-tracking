@@ -1211,7 +1211,7 @@ def generer_pdf_fiche_technique(fiche):
     el += _entete(titre, numero, _get(f, 'date_creation'))
 
     # ── En-tête véhicule ──
-    dates = _champs([("Entrée le", _date(_get(f, 'entree_le'))), ("Sortie le", _date(_get(f, 'sortie_le')))],
+    dates = _champs([("Entrée le", _date(_get(f, 'entree_le'))), ("Sortie le", _date(_get(f, 'sortie_le'))) , ("N° chassis", _get(f, 'numero_chassis'))],
                     [18 * mm, 30 * mm])
     infos = _champs([
         ("Nom client", _get(f, 'nom_client')),

@@ -140,6 +140,7 @@ def creer_fiche_technique_etape(request, rec_id, step):
             'vehicule': f"{v.marque or ''} {v.modele or ''}".strip(),
             'entree_le': _date_locale(rec.entree.date_entree),
             'kilometrage': getattr(rec.entree, 'kilometrage_entree', 0) or 0,
+            'numero_chassis': v.numero_chassis or '',
         }
 
     if request.method == 'POST':
@@ -148,7 +149,7 @@ def creer_fiche_technique_etape(request, rec_id, step):
             fiche = form.save(commit=False)
             if step == 1 and instance is None:
                 # À la création, l'en-tête vient toujours du véhicule
-                for name in ('nom_client', 'immatriculation', 'vehicule', 'entree_le'):
+                for name in ('nom_client', 'immatriculation', 'vehicule', 'entree_le', 'kilometrage', 'numero_chassis'):
                     setattr(fiche, name, initial.get(name) or getattr(fiche, name))
 
             fiche.entree_id = rec.entree_id
@@ -156,6 +157,8 @@ def creer_fiche_technique_etape(request, rec_id, step):
                 fiche.cree_par = request.user
                 fiche.numero_fiche = f"FT-{timezone.now():%Y%m}-{FicheTechnique.objects.count() + 1:04d}"
             fiche.save()
+            v.numero_chassis = fiche.numero_chassis or v.numero_chassis
+            v.save(update_fields=['numero_chassis'])
 
             if step < 3:
                 return redirect('creer_fiche_technique_etape', rec_id=rec.id, step=step + 1)

@@ -426,6 +426,79 @@
   </div>
 </div>
 
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     POP-UP : modifier une tâche (A_FAIRE uniquement)
+     ══════════════════════════════════════════════════════════════ -->
+<div class="modal-ov" id="modal-modif-tache">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong>✏️ Modifier la tâche</strong>
+      <button type="button" class="btn btn-outline btn-sm"
+              onclick="closeModal('modal-modif-tache')">✕</button>
+    </div>
+
+    <form method="post" action="{% url 'creer_modifier_tache' or.id %}" id="form-modif-tache">
+      {% csrf_token %}
+      <input type="hidden" name="tache_id" id="mt-tache-id" value="">
+
+      <div class="form-group">
+        <label class="form-label">Tâche *</label>
+        <input type="text" name="libelle" id="mt-libelle" class="form-input" required
+               placeholder="Ex : Remplacer les plaquettes avant">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Durée prévue</label>
+          <div class="duree-row">
+            <input type="number" name="duree_heures" id="mt-h" class="form-input"
+                   value="0" min="0" max="99" placeholder="0">
+            <span>h</span>
+            <input type="number" name="duree_minutes" id="mt-m" class="form-input"
+                   value="0" min="0" max="59" placeholder="0">
+            <span>min</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Priorité</label>
+          <select name="priorite" id="mt-priorite" class="form-select">
+            <option value="BASSE">Basse</option>
+            <option value="NORMALE">Normale</option>
+            <option value="HAUTE">Haute</option>
+            <option value="URGENTE">Urgente</option>
+          </select>
+        </div>
+      </div>
+
+      {# ── Un seul technicien (comme ta vue) ── #}
+      <div class="form-group">
+        <label class="form-label">Technicien</label>
+        <select name="technicien_id" id="mt-technicien" class="form-select">
+          <option value="">— Aucun —</option>
+          {% for u in techniciens %}
+          <option value="{{ u.id }}">{{ u.full_name|default:u.email }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Instructions</label>
+        <textarea name="description" id="mt-description" class="form-textarea" rows="2"></textarea>
+      </div>
+
+      <div style="display:flex;gap:10px;">
+        <button type="submit" class="btn btn-primary" style="flex:1;padding:10px;">
+          💾 Enregistrer
+        </button>
+        <button type="button" class="btn btn-outline"
+                onclick="closeModal('modal-modif-tache')">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- ══════════════════════════════════════════════════════════════
      POP-UPS par tâche : CR / Clôture directe / Refus
      ══════════════════════════════════════════════════════════════ -->
@@ -778,5 +851,47 @@ function ouvrirRefus(tacheId, libelle) {
     if (!input.parentElement.contains(e.target)) closeDrop();
   });
 })();
+
+
+
+
+
+// Données des tâches modifiables (A_FAIRE)
+const TACHES_DATA = {
+  {% for t in taches %}
+    {% if t.statut == 'A_FAIRE' %}
+    "{{ t.id }}": {
+      libelle:     "{{ t.libelle|escapejs }}",
+      description: "{{ t.description|default:''|escapejs }}",
+      priorite:    "{{ t.priorite }}",
+      duree_h:     {{ t.est_h|default:0 }},
+      duree_m:     {{ t.est_m|default:0 }},
+      technicien:  "{{ t.techniciens.first.id|default:'' }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endif %}
+  {% endfor %}
+};
+
+function ouvrirModifTache(tacheId) {
+  const data = TACHES_DATA[String(tacheId)];
+  if (!data) {
+    alert('Tâche introuvable ou non modifiable.');
+    return;
+  }
+
+  document.getElementById('mt-tache-id').value    = tacheId;
+  document.getElementById('mt-libelle').value     = data.libelle || '';
+  document.getElementById('mt-description').value = data.description || '';
+  document.getElementById('mt-priorite').value    = data.priorite || 'NORMALE';
+  document.getElementById('mt-h').value           = data.duree_h || 0;
+  document.getElementById('mt-m').value           = data.duree_m || 0;
+  document.getElementById('mt-technicien').value  = data.technicien || '';
+
+  openModal('modal-modif-tache');
+  setTimeout(() => document.getElementById('mt-libelle')?.focus(), 50);
+}
+
+
+
 </script>
 {% endblock %}

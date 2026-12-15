@@ -397,7 +397,7 @@ def ControleSortieForm(champs, *args, kilometrage_entree=0, avec_km=True, vides=
 # ══════════════════════════════════════════════════════════════════
 
 TECHNIQUE_ETAPE_1 = [  # En-tête + véhicule au sol
-    'entree_le', 'nom_client', 'immatriculation', 'vehicule', 'kilometrage',
+    'entree_le', 'nom_client', 'immatriculation', 'vehicule','numero_chassis', 'kilometrage',
     'preconisation_courroie_distribution', 'rendre_pieces', 'ecrou_antivol', 'alarme',
     'eclairage_av_veilleuses', 'eclairage_av_croisement', 'eclairage_av_route',
     'eclairage_av_antibrouillard', 'eclairage_av_clignotants',

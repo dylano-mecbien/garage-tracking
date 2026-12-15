@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS receptions (
      date_systeme_devis_create  DATE,
 
     reference_facture           TEXT NOT NULL DEFAULT '',
-*     date_systeme_facture_create  DATE,
+    date_systeme_facture_create  DATE,
      date_depot_facture          DATE,
 
 
@@ -480,3 +480,5 @@ CREATE INDEX IF NOT EXISTS idx_reo_reception
 
 
 
+
+https://masterclass2026.jtm-signature.agency/invite/masterclass-trajectoire-2026/top-chrono-pitch/tchouya-ivan-kalmos

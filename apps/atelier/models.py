@@ -592,6 +592,7 @@ class FicheTechnique(models.Model):
     immatriculation = models.CharField(max_length=20, blank=True)
     vehicule = models.CharField(max_length=100, blank=True, verbose_name="Véhicule")
     kilometrage = models.IntegerField(default=0)
+    numero_chassis = models.CharField(max_length=20, blank=True, verbose_name="N° chassis")
     preconisation_courroie_distribution = models.DateField(null=True, blank=True)
     rendre_pieces = on()
     ecrou_antivol = on()

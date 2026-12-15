@@ -61,7 +61,7 @@ def voir_fiche_controle(request, rec_id):
                            'img': signature_preview_url(fiche.signature_client_apres)})
     sortie_en_cours = FicheControleTemporaire.objects.filter(fiche_controle=fiche).first()
 
-    peut_modifier = (request.user.role in (ROLE_RESP, ROLE_ADMIN) and not fiche.signee_client
+    peut_modifier = (request.user.role in (ROLE_ADMIN,) and not fiche.signee_client
                      and not hasattr(entree, 'ordre_reparation'))
     return render(request, 'atelier/fiche_voir.html', {
         'rec': rec, 'fiche': fiche, 'titre': "Fiche de contrôle", 'mode': 'controle',
@@ -91,7 +91,7 @@ def voir_fiche_technique(request, rec_id):
     sections, defauts = construire(fiche, TECHNIQUE_ETAPES)
     signatures = [{'role': "Technicien / contrôleur", 'nom': fiche.nom_controleur,
                    'img': signature_preview_url(fiche.signature_controleur)}]
-    peut_modifier = request.user.role in (ROLE_RESP, ROLE_ADMIN) and not hasattr(entree, 'ordre_reparation')
+    peut_modifier = request.user.role in ( ROLE_ADMIN) and not hasattr(entree, 'ordre_reparation')
     return render(request, 'atelier/fiche_voir.html', {
         'rec': rec, 'fiche': fiche, 'titre': "Fiche technique", 'mode': 'technique',
         'sections': sections, 'defauts': defauts, 'signatures': signatures,

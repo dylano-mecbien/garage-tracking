@@ -13,8 +13,6 @@ urlpatterns = [
     path('atelier/<uuid:rec_id>/',      views.detail_reception,            name='detail_reception_atelier'),
     path('liste/',                                  views.liste_receptions,            name='liste_receptions_atelier'),
 
-
-
     path('or/<uuid:or_id>/taches/',           views.creer_modifier_tache, name='creer_modifier_tache'),
     path('tache/<uuid:tache_id>/supprimer/',  views.supprimer_tache,       name='supprimer_tache'),
     path('tache/<uuid:tache_id>/cloture-directe/', views.cloture_directe_tache, name='cloture_directe_tache'),

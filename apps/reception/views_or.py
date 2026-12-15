@@ -26,6 +26,39 @@ from apps.reception.pdf_fiche import generer_pdf_fiche_controle, generer_pdf_fic
 
 
 
+@receptionniste_required
+def modifier_ateliers_or(request, or_id):
+    or_obj = get_object_or_404(
+        OrdreReparation.objects.select_related('vehicule', 'reception'),
+        pk=or_id
+    )
+
+    # Uniquement si l'OR n'est pas clôturé
+    if or_obj.statut == 'CLOTURE':
+        messages.warning(request, "Impossible de modifier les ateliers d'un OR clôturé.")
+        return redirect('detail_or_rec', or_id=or_obj.id)  # adapte le nom de ta vue détail
+
+    if request.method == 'POST':
+        ateliers_ids = [i for i in request.POST.get('ateliers_ids', '').split(',') if i]
+
+        if not ateliers_ids:
+            messages.error(request, "Sélectionnez au moins un atelier.")
+            return redirect('detail_or_rec', or_id=or_obj.id)
+
+        ateliers = Atelier.objects.filter(id__in=ateliers_ids, is_active=True)
+        if not ateliers.exists():
+            messages.error(request, "Aucun atelier valide sélectionné.")
+            return redirect('detail_or_rec', or_id=or_obj.id)
+
+        or_obj.ateliers.set(ateliers)
+        noms = ', '.join(or_obj.ateliers.values_list('nom', flat=True))
+        messages.success(request, f"✅ Ateliers mis à jour : {noms}.")
+        return redirect('detail_or_rec', or_id=or_obj.id)
+
+    # En GET on ne fait rien (la modale est dans le template)
+    return redirect('detail_or_rec', or_id=or_obj.id)
+
+ 
 # ══════════════════════════════════════════════════════════════════
 #  ORDRE DE RÉPARATION — créé depuis la fiche technique (réceptionniste)
 # ══════════════════════════════════════════════════════════════════

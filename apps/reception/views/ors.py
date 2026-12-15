@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from apps.accounts.choices import StatutReception, TypeRetour
 from apps.accounts.decorators import receptionniste_required
-from apps.atelier.models import OrdreReparation, ReouvertureOR, StatutOR, StatutTache, Tache
+from apps.atelier.models import Atelier, OrdreReparation, ReouvertureOR, StatutOR, StatutTache, Tache
 from apps.atelier.views import _entree_from_or, enrich_taches_duree
 from apps.audit.models import ActionType
 from apps.audit.service import log_action
@@ -66,6 +66,7 @@ def detail_or_rec(request, or_id):
         'fiche_controle': getattr(entree, 'fiche_controle', None),
         'fiche_technique': getattr(entree, 'fiche_technique', None),
         'taches': taches,
+        'ateliers': Atelier.objects.filter(is_active=True).order_by('nom'),
         'nb_validees': sum(1 for t in taches if t.statut == StatutTache.VALIDEE),
     })
 
