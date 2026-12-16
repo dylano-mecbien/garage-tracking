@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
 
 from django.shortcuts import redirect
-from apps.atelier.roles import ROLE_ADMIN, ROLE_RECEPTION, ROLE_RESP, ROLE_TECH
+from apps.atelier.roles import ROLE_ADMIN, ROLE_RECEPTION, ROLE_RESP, ROLE_SUPER_REC, ROLE_TECH
 
 
 def _role_required(*roles):
@@ -27,7 +27,7 @@ def lecture_fiches_required(view):
     def wrapper(request, *args, **kwargs):
         if not request.user.is_authenticated:
             return redirect_to_login(request.get_full_path())
-        if request.user.role not in (ROLE_RECEPTION, ROLE_RESP, ROLE_TECH, ROLE_ADMIN):
+        if request.user.role not in (ROLE_RECEPTION,ROLE_SUPER_REC, ROLE_RESP, ROLE_TECH, ROLE_ADMIN):
             messages.error(request, "Accès non autorisé pour votre rôle.")
             return redirect('/')
         return view(request, *args, **kwargs)

@@ -138,7 +138,8 @@ services:
       - certbot_certs:/etc/letsencrypt:ro
       - certbot_www:/var/www/certbot
     depends_on:
-      - web
+      web :
+        condition: service_healthy
     networks:
       - garage_internal
 

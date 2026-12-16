@@ -365,7 +365,7 @@ make check
 find . -path "*/migrations/*.py" -not -name "__init__.py" -delete
 make makemigrations
 make migrate
-
+ 
 # Problème SSL en production
 make ssl-status
 make ssl-renew
